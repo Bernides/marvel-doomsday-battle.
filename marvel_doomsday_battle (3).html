@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Marvel: Doomsday Battle — Protótipo</title>
+<style>
+:root{--bg:#090d18;--panel:#151d31;--panel2:#202b45;--gold:#ffd34e;--red:#ff4d5d;--blue:#4dc8ff;--text:#f5f7ff;--muted:#aab5cc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#26365b,#090d18 58%);color:var(--text);font-family:system-ui,Arial,sans-serif}
+header{padding:18px 16px;text-align:center;border-bottom:2px solid #526184;background:#080c16}
+h1{margin:0;font-size:clamp(22px,5vw,38px);font-weight:1000;letter-spacing:1px;text-transform:uppercase;text-shadow:3px 3px #9b1d31,-2px -2px #215da8}
+header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
+button,select{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--panel2);color:var(--text);font-weight:800;cursor:pointer}
+button.active,button.primary{background:linear-gradient(135deg,#e53b50,#9c1837);box-shadow:0 3px 0 #651329}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1050px;margin:auto;padding:10px 14px 35px}
+.view{display:none}.view.active{display:block}
+.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.stat{background:#121a2c;border:1px solid #405071;border-radius:12px;padding:9px 15px;font-weight:900}
+.stat b{color:var(--gold)}
+.panel{background:linear-gradient(145deg,#19243b,#101727);border:1px solid #455577;border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0005}
+h2{margin:4px 0 12px;font-size:21px}h3{margin:0 0 5px}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.card{background:#111a2b;border:1px solid #394b6d;border-radius:13px;padding:12px;min-width:0}
+.card.selected{border:2px solid var(--gold);background:#2b2b35}
+.avatar{height:86px;border-radius:10px;margin-bottom:9px;display:grid;place-items:center;font-size:43px;font-weight:1000;color:white;text-shadow:2px 3px #000;background:linear-gradient(135deg,var(--c1),var(--c2));border:2px solid #ffffff55;clip-path:polygon(8% 0,92% 0,100% 18%,92% 100%,8% 100%,0 18%)}
+.price{color:var(--gold);font-weight:900}.tag{font-size:11px;color:#d7e1f8}
+#arena{width:100%;height:auto;display:block;background:#0b1222;border:2px solid #64769c;border-radius:14px;touch-action:none}
+.fight-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+.fighter{background:#111a2b;border:1px solid #465879;border-radius:12px;padding:9px}
+.fighter .name{font-weight:900;margin-bottom:6px}
+.hp,.energy{height:12px;background:#3a2332;border-radius:20px;overflow:hidden;margin:4px 0}
+.hp span{height:100%;display:block;background:linear-gradient(90deg,#ff334d,#ff8b56);width:100%}
+.energy{height:7px;background:#20384c}.energy span{height:100%;display:block;background:#42caff;width:0}
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+.controls button{min-width:88px;min-height:48px}
+.log{text-align:center;min-height:24px;color:#ffe49a;font-weight:800}
+.shopnote{margin:8px 0 0;color:var(--muted);font-size:12px}
+footer{text-align:center;color:#8793ac;font-size:11px;padding:15px}
+@media(max-width:520px){main{padding:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls button{flex:1;min-width:75px;padding:12px 5px}.panel{padding:11px}}
+</style>
+</head>
+<body>
+<header><h1>Marvel: Doomsday Battle</h1><p>Protótipo de fã • luta 2D • joias, loja e progressão</p></header>
+<nav>
+<button class="active" data-tab="fight">⚔️ Lutar</button>
+<button data-tab="shop">💎 Loja</button>
+<button data-tab="heroes">🦸 Meus heróis</button>
+</nav>
+<main>
+<div class="stats"><div class="stat">💎 Joias: <b id="gems">0</b></div><div class="stat">🏆 Vitórias: <b id="wins">0</b></div><div class="stat">🦸 Desbloqueados: <b id="ownedCount">1</b></div></div>
+<section id="fight" class="view active">
+<div class="panel">
+<h2>Prepare sua luta</h2>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<label>Seu personagem<br><select id="heroSelect"></select></label>
+<label>Adversário<br><select id="enemySelect"></select></label>
+<button class="primary" id="startFight">COMEÇAR LUTA</button>
+</div>
+<p class="shopnote">Vença adversários mais fortes para receber mais joias. Personagens caros dão recompensas maiores quando derrotados.</p>
+</div>
+<div class="panel">
+<div class="fight-top">
+<div class="fighter"><div class="name" id="playerName">Herói</div><div class="hp"><span id="playerHp"></span></div><div class="energy"><span id="playerEnergy"></span></div></div>
+<div class="fighter"><div class="name" id="enemyName">Adversário</div><div class="hp"><span id="enemyHp"></span></div><div class="energy"><span id="enemyEnergy"></span></div></div>
+</div>
+<canvas id="arena" width="900" height="400" aria-label="Arena de luta 2D"></canvas>
+<div class="log" id="log">Escolha os personagens e aperte COMEÇAR LUTA.</div>
+<div class="controls">
+<button id="attack" disabled>👊 ATACAR</button><button id="special" disabled>⚡ ESPECIAL</button><button id="block" disabled>🛡️ DEFENDER</button>
+</div>
+<p class="muted" style="text-align:center">No PC: A = atacar • S = especial • D = defender. No celular: use os botões.</p>
+</div>
+</section>
+<section id="shop" class="view"><div class="panel"><h2>💎 Loja de personagens</h2><p class="muted">Compre novos heróis e vilões usando as joias conquistadas nas batalhas.</p><div class="grid" id="shopGrid"></div></div></section>
+<section id="heroes" class="view"><div class="panel"><h2>🦸 Sua coleção</h2><div class="grid" id="ownedGrid"></div></div></section>
+</main>
+<footer>Protótipo independente feito por fã. Personagens e universo Marvel pertencem aos seus respectivos titulares.</footer>
+<script>
+const roster=[
+{name:"Homem de Ferro",price:0,power:1,reward:50,emoji:"🤖",c1:"#b82d35",c2:"#e2a43d"},
+{name:"Gavião Arqueiro",price:120,power:2,reward:65,emoji:"🏹",c1:"#673c83",c2:"#242e55"},
+{name:"Viúva Negra",price:180,power:3,reward:80,emoji:"🕷️",c1:"#343947",c2:"#a92c40"},
+{name:"Homem-Formiga",price:220,power:3,reward:90,emoji:"🐜",c1:"#b33a32",c2:"#333c55"},
+{name:"Capitão América",price:350,power:4,reward:110,emoji:"🛡️",c1:"#2257a5",c2:"#b52d3b"},
+{name:"Pantera Negra",price:500,power:5,reward:130,emoji:"🐈‍⬛",c1:"#24243e",c2:"#6e4a91"},
+{name:"Homem-Aranha",price:650,power:6,reward:150,emoji:"🕸️",c1:"#bd263a",c2:"#214c9a"},
+{name:"Soldado Invernal",price:750,power:6,reward:165,emoji:"❄️",c1:"#344a63",c2:"#9babbc"},
+{name:"Visão",price:900,power:7,reward:180,emoji:"💎",c1:"#a52e45",c2:"#3e9c75"},
+{name:"Loki",price:1100,power:8,reward:210,emoji:"🐍",c1:"#24734e",c2:"#b18a35"},
+{name:"Doutor Estranho",price:1400,power:9,reward:240,emoji:"🔮",c1:"#a93630",c2:"#284c8b"},
+{name:"Wolverine",price:1650,power:10,reward:270,emoji:"🐺",c1:"#d1a52b",c2:"#284a83"},
+{name:"Homem-Aranha (Miles)",price:1900,power:11,reward:300,emoji:"🕷️",c1:"#171b2d",c2:"#bd263a"},
+{name:"Gamora",price:2200,power:12,reward:330,emoji:"⚔️",c1:"#28765c",c2:"#683d83"},
+{name:"Senhor das Estrelas",price:2500,power:13,reward:360,emoji:"🚀",c1:"#a54b35",c2:"#344b7a"},
+{name:"Hulk",price:3000,power:15,reward:420,emoji:"💚",c1:"#367b43",c2:"#4d376d"},
+{name:"Thor",price:3800,power:17,reward:480,emoji:"⚡",c1:"#2d619c",c2:"#a6aebc"},
+{name:"Capitã Marvel",price:4500,power:19,reward:550,emoji:"🌟",c1:"#bd343b",c2:"#244c91"},
+{name:"Feiticeira Escarlate",price:5500,power:22,reward:650,emoji:"🔴",c1:"#a51f43",c2:"#4c234e"},
+{name:"Ultron",price:6500,power:24,reward:750,emoji:"🦾",c1:"#65717e",c2:"#a82b39"},
+{name:"Thanos",price:8500,power:28,reward:950,emoji:"🟣",c1:"#6644a1",c2:"#b77a3d"},
+{name:"Doutor Destino",price:10000,power:32,reward:1150,emoji:"👑",c1:"#27634c",c2:"#68717d"}
+];
+let save=JSON.parse(localStorage.getItem("mdb-save")||"null")||{gems:250,wins:0,owned:[0]};
+let player=null,enemy=null,playing=false,turn=0,guard=false,pHp=100,eHp=100,pEnergy=0,eEnergy=0;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem("mdb-save",JSON.stringify(save));renderAll()}
+function renderStats(){$("gems").textContent=save.gems.toLocaleString("pt-BR");$("wins").textContent=save.wins;$("ownedCount").textContent=save.owned.length}
+function fillSelects(){
+$("heroSelect").innerHTML=save.owned.map(i=>`<option value="${i}">${roster[i].name}</option>`).join("");
+$("enemySelect").innerHTML=roster.map((h,i)=>`<option value="${i}">${h.name} • força ${h.power}</option>`).join("");
+}
+function card(h,i,owned){return `<div class="card"><div class="avatar" style="--c1:${h.c1};--c2:${h.c2}">${h.emoji}</div><h3>${h.name}</h3><div class="tag">Força ${h.power} • ${h.power<5?"Raro":h.power<12?"Épico":h.power<22?"Lendário":"Cósmico"}</div>${owned?'<p class="price">DESBLOQUEADO</p>':`<p class="price">💎 ${h.price.toLocaleString("pt-BR")}</p><button class="primary" onclick="buyHero(${i})" ${save.gems<h.price?'disabled':''}>COMPRAR</button>`}</div>`}
+function renderAll(){renderStats();fillSelects();$("shopGrid").innerHTML=roster.map((h,i)=>card(h,i,save.owned.includes(i))).join("");$("ownedGrid").innerHTML=save.owned.map(i=>card(roster[i],i,true)).join("")}
+function buyHero(i){let h=roster[i];if(save.owned.includes(i)||save.gems<h.price)return;save.gems-=h.price;save.owned.push(i);persist();$("log").textContent=h.name+" foi desbloqueado!"}
+window.buyHero=buyHero;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===b.dataset.tab))});
+const canvas=$("arena"),ctx=canvas.getContext("2d");
+function draw(){
+let g=ctx.createLinearGradient(0,0,0,400);g.addColorStop(0,"#19284a");g.addColorStop(1,"#090e1c");ctx.fillStyle=g;ctx.fillRect(0,0,900,400);
+ctx.fillStyle="#283956";for(let x=0;x<900;x+=75){ctx.fillRect(x,260,2,140);ctx.fillRect(x+15,280,35,2)}
+ctx.fillStyle="#10192a";ctx.fillRect(0,330,900,70);ctx.strokeStyle="#5c6d91";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,330);ctx.lineTo(900,330);ctx.stroke();
+if(!player||!enemy){ctx.fillStyle="#e7edff";ctx.font="bold 28px system-ui";ctx.textAlign="center";ctx.fillText("ESCOLHA SEU HERÓI E ENTRE NA ARENA",450,190);return}
+drawFighter(260,player,pHp,true);drawFighter(640,enemy,eHp,false);
+ctx.fillStyle="#fff";ctx.font="bold 16px system-ui";ctx.textAlign="center";ctx.fillText("VS",450,220);
+}
+function drawFighter(x,h,hp,left){
+ctx.save();ctx.translate(x,0);if(!left)ctx.scale(-1,1);
+ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(0,330,72,14,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle=h.c1;ctx.strokeStyle="#fff";ctx.lineWidth=5;
+ctx.beginPath();ctx.moveTo(-42,210);ctx.lineTo(-54,300);ctx.lineTo(-27,310);ctx.lineTo(-10,250);ctx.lineTo(0,305);ctx.lineTo(35,305);ctx.lineTo(30,210);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.fillStyle=h.c2;ctx.beginPath();ctx.arc(0,165,43,0,Math.PI*2);ctx.fill();ctx.stroke();
+ctx.fillStyle="#fff";ctx.font="bold 42px system-ui";ctx.textAlign="center";ctx.fillText(h.emoji,0,180);
+ctx.fillStyle="#fff";ctx.font="bold 13px system-ui";ctx.fillText(h.name,0,135);
+ctx.restore();
+}
+function updateBars(){$("playerHp").style.width=Math.max(0,pHp)+"%";$("enemyHp").style.width=Math.max(0,eHp)+"%";$("playerEnergy").style.width=pEnergy+"%";$("enemyEnergy").style.width=eEnergy+"%"}
+function say(t){$("log").textContent=t}
+function buttons(on){["attack","special","block"].forEach(id=>$(id).disabled=!on)}
+function start(){
+player=roster[+$("heroSelect").value];enemy=roster[+$("enemySelect").value];if(!save.owned.includes(roster.indexOf(player)))return;
+pHp=eHp=100;pEnergy=eEnergy=0;playing=true;turn=0;guard=false;
+$("playerName").textContent=player.name;$("enemyName").textContent=enemy.name;updateBars();buttons(true);say("LUTA! Use ataque, especial ou defesa.");draw();
+}
+function finish(win){
+playing=false;buttons(false);
+if(win){let reward=enemy.reward;save.gems+=reward;save.wins++;persist();say("VITÓRIA! Você ganhou "+reward+" joias por derrotar "+enemy.name+"!")}
+else say("DERROTA! Treine, desbloqueie heróis e tente novamente.");
+draw();
+}
+function enemyTurn(){
+if(!playing)return;
+let dmg=8+enemy.power*1.15+Math.random()*7;
+if(guard)dmg*=.35;
+pHp=Math.max(0,pHp-dmg);guard=false;eEnergy=Math.min(100,eEnergy+16);
+updateBars();if(pHp<=0){finish(false);return}
+say(enemy.name+" atacou! Você perdeu "+Math.round(dmg)+" de vida.");
+}
+function action(type){
+if(!playing)return;
+let dmg=0;
+if(type==="attack"){dmg=10+player.power*1.4+Math.random()*8;pEnergy=Math.min(100,pEnergy+22);say("Você acertou um ataque!")}
+if(type==="special"){if(pEnergy<50){say("Energia insuficiente! Ataque para carregar.");return}dmg=24+player.power*2.1+Math.random()*12;pEnergy-=50;say("GOLPE ESPECIAL! Que impacto!")}
+if(type==="block"){guard=true;pEnergy=Math.min(100,pEnergy+12);say("Você se preparou para defender!")}
+if(dmg){eHp=Math.max(0,eHp-dmg);eEnergy=Math.min(100,eEnergy+14)}
+updateBars();draw();if(eHp<=0){finish(true);return}
+setTimeout(enemyTurn,450);
+}
+$("startFight").onclick=start;$("attack").onclick=()=>action("attack");$("special").onclick=()=>action("special");$("block").onclick=()=>action("block");
+document.addEventListener("keydown",e=>{if(e.repeat)return;if(e.key.toLowerCase()==="a")action("attack");if(e.key.toLowerCase()==="s")action("special");if(e.key.toLowerCase()==="d")action("block")});
+draw();renderAll();
+</script>
+</body></html>
